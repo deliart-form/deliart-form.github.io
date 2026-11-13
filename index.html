@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ご依頼案件一覧への回答</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<style>
+/* 自動一覧打診：回答ページ。演奏者がスマホで開く。案件ごとに会場名と「可・不可」が最初から見えている（開かないと出ない操作は置かない） */
+:root{
+  --bg:#F2F2F7; --surface:#FFFFFF; --ink:#1C1C1E; --ink2:#63636A; --ink3:#9A9AA1; --line:rgba(60,60,67,.14); --fill:rgba(118,118,128,.12);
+  --blue:#007AFF; --blueT:#0064D2; --blueBg:rgba(0,122,255,.10); --green:#048039; --greenT:#067A3A; --greenBg:rgba(6,160,70,.13);
+  --red:#C8001E; --warn:#E08600; --warnBg:rgba(255,149,0,.14); --r:16px;
+  --font:-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", Meiryo, sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){ :root{
+  --bg:#000000; --surface:#1C1C1E; --ink:#F5F5F7; --ink2:#A8A8AD; --ink3:#6E6E73; --line:rgba(84,84,88,.6); --fill:rgba(118,118,128,.26);
+  --blue:#0A84FF; --blueT:#5AA9FF; --blueBg:rgba(10,132,255,.2); --green:#048039; --greenT:#4AE08A; --greenBg:rgba(6,199,85,.2);
+  --red:#FF7A70; --warn:#FF9F0A; --warnBg:rgba(255,159,10,.2); color-scheme:dark;
+} }
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; padding:0; -webkit-text-size-adjust:100%;}
+body{background:var(--bg); color:var(--ink); font-family:var(--font); font-size:15px; line-height:1.6; -webkit-font-smoothing:antialiased;}
+button{font:inherit; color:inherit; background:none; border:0; padding:0; margin:0; cursor:pointer;}
+button:focus-visible, textarea:focus-visible, input:focus-visible{outline:3px solid var(--blueBg); outline-offset:2px;}
+[hidden]{display:none!important;}
+.wrap{max-width:560px; margin:0 auto; padding:18px 16px 110px; display:flex; flex-direction:column; gap:12px;}
+h1{margin:0; font-size:20px; line-height:1.35; font-weight:700;}
+.sub{margin:2px 0 0; font-size:13px; color:var(--ink2);}
+.vn{margin:4px 0 0; font-size:14px; font-weight:600; line-height:1.5;}
+.hint{margin:0; padding:0 4px; font-size:13px; color:var(--ink2);}
+.banner{padding:10px 14px; border-radius:12px; background:var(--blueBg); font-size:13.5px;}
+.quick{display:flex; flex-wrap:wrap; align-items:center; gap:8px;} .quick .hint{flex:1; min-width:10em; padding:0;}
+.tint{min-height:40px; padding:0 16px; border-radius:20px; background:var(--blueBg); color:var(--blueT); font-size:14px; font-weight:600;}
+.grp{background:var(--surface); border-radius:var(--r); overflow:hidden;}
+.dy{display:flex; flex-direction:column; gap:6px; margin-top:14px;} #days .dy:first-child{margin-top:0;}
+.dyh{display:flex; align-items:baseline; gap:8px; padding:0 4px; min-height:30px;}
+.dyh h2{margin:0; font-size:15px; font-weight:600; font-variant-numeric:tabular-nums;}
+.dyh .dn{font-size:12.5px; color:var(--ink2);}
+.dayn{margin-left:auto; min-height:30px; padding:0 2px; color:var(--blueT); font-size:13px; font-weight:500;}
+.cs{display:flex; align-items:center; gap:10px; padding:10px 12px 10px 14px;}
+.cs + .cs{border-top:1px solid var(--line);}
+.cs.todo{background:var(--warnBg); box-shadow:inset 3px 0 0 var(--warn);}
+.ci{flex:1; min-width:0;}
+.ct{display:flex; flex-wrap:wrap; column-gap:7px; font-size:14.5px; font-weight:600; font-variant-numeric:tabular-nums;} .ct span{font-weight:400; white-space:nowrap;}
+.cv{font-size:13.5px; overflow-wrap:anywhere;}
+.cm2{font-size:12.5px; color:var(--ink2); overflow-wrap:anywhere;}
+.yn{flex:none; display:inline-flex; gap:2px; padding:2px; border-radius:10px; background:var(--fill);}
+.yn button{min-width:46px; min-height:44px; padding:0 6px; border-radius:8px; font-size:13.5px; font-weight:600; color:var(--ink2); white-space:nowrap;}
+.yn button[aria-pressed="true"].y{background:var(--green); color:#fff;}
+.yn button[aria-pressed="true"].n{background:var(--surface); color:var(--red); box-shadow:0 1px 3px rgba(0,0,0,.14);}
+.fl{display:block; font-size:13px; color:var(--ink2); padding:0 4px 4px;}
+textarea, input[type=text]{display:block; width:100%; padding:11px 14px; border:0; border-radius:var(--r); background:var(--surface); color:var(--ink); font:inherit; font-size:16px; line-height:1.5;}
+textarea{min-height:76px; resize:none;} textarea::placeholder, input::placeholder{color:var(--ink3);}
+.foot{position:fixed; left:0; right:0; bottom:0; background:var(--surface); border-top:1px solid var(--line);}
+.foot .in{max-width:560px; margin:0 auto; display:flex; align-items:center; gap:12px; padding:10px 16px 14px;}
+.foot .c{flex:1; min-width:0; font-size:13.5px; line-height:1.45; color:var(--ink2);} .foot .c .wn{color:var(--red); font-weight:600;}
+.pri{min-height:46px; padding:0 22px; border-radius:23px; background:var(--blue); color:#fff; font-size:16px; font-weight:600; white-space:nowrap;}
+.pri[disabled], .sec2[disabled]{opacity:.45; cursor:default;}
+.sec2{min-height:46px; padding:0 18px; border-radius:23px; background:var(--fill); color:var(--ink); font-size:15.5px; font-weight:600; white-space:nowrap;}
+.foot.two .sec2{flex:1;} .foot.two .pri{flex:1.6;}
+.rv .rvl{display:flex; align-items:center; justify-content:space-between; padding:11px 16px; font-size:15px;} .rv .rvl + .rvl{border-top:1px solid var(--line);}
+.rv .rvl b{font-size:17px; font-weight:600; font-variant-numeric:tabular-nums;} .rv .yk{color:var(--greenT); font-weight:600;} .rv .nk{color:var(--red); font-weight:600;}
+.rvc{padding:9px 14px;} .rvc + .rvc{border-top:1px solid var(--line);} .rvc .ct{font-size:14.5px;}
+.rvv{margin-top:6px; font-size:13px; font-weight:600; color:var(--ink2); overflow-wrap:anywhere;}
+.rvt{display:grid; grid-template-columns:5.6em auto; justify-content:start; column-gap:10px; padding-top:1px; font-size:14px; line-height:1.55; font-variant-numeric:tabular-nums; white-space:nowrap;}
+.rvm{padding:11px 14px; font-size:14px; white-space:pre-wrap; overflow-wrap:anywhere;}
+.err{padding:10px 14px; border-radius:12px; background:var(--warnBg); font-size:13.5px;}
+.center{min-height:70vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:24px 22px; text-align:center;}
+.center h1{font-size:20px;} .center p{margin:0; color:var(--ink2); font-size:14px; max-width:26em;}
+.ck{width:56px; height:56px; border-radius:50%; background:var(--greenBg); color:var(--greenT); display:flex; align-items:center; justify-content:center;}
+.spin{width:26px; height:26px; border-radius:50%; border:3px solid var(--line); border-top-color:var(--blue); animation:sp .8s linear infinite;} @keyframes sp{to{transform:rotate(360deg);}}
+@media (prefers-reduced-motion:reduce){ .spin{animation-duration:2.4s;} }
+.link{min-height:40px; padding:0 6px; color:var(--blueT); font-size:14px; font-weight:600;}
+.url{width:100%; padding:10px 12px; border-radius:12px; background:var(--surface); font-size:13px; word-break:break-all; text-align:left; user-select:all; -webkit-user-select:all;}
+</style>
+</head>
+<body>
+<div id="app" data-k="deliartreplypage1" data-api="https://script.google.com/macros/s/AKfycby2sUNHbmqqO1bH-OiB6Hh2koLhBpssBRWN68nZS5sqkFuT2D411IB88Bzp2MHMKZuHgQ/exec"></div>
+<script>var DATA=null;
+/* ↓ 回答ページ（Apps Script）の、ウェブアプリの URL。デプロイを作り直して URL が変わったときは、この1行と、上の data-api の2か所を書き換える */
+var API='https://script.google.com/macros/s/AKfycby2sUNHbmqqO1bH-OiB6Hh2koLhBpssBRWN68nZS5sqkFuT2D411IB88Bzp2MHMKZuHgQ/exec';</script>
+<script>
+/* 外に置いたページから、Apps Script（回答の受け口）へ問い合わせる。Google にログインしているかどうかに関係しないように、Cookie は付けない */
+function apiGet(name, args, ok, ng){
+  var q={replyData:'data', replyOpen:'open', replySubmit:'submit'}[name]; if(!q){ ng(); return; }
+  var u=API+'?api='+q+'&r='+encodeURIComponent(args[0]||'')+'&t='+Date.now();
+  if(name==='replySubmit'){ var D=DATA||{}, a=''; (D.cases||[]).forEach(function(c){ a+=(args[1]||{})[c.k]==='y' ? 'y' : 'n'; }); u+='&h='+encodeURIComponent(D.h||'')+'&a='+a+'&n='+encodeURIComponent(args[2]||''); }
+  var ctl=null, tm=null; try{ ctl=new AbortController(); tm=setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, 25000); }catch(e){}
+  try{
+    fetch(u, {method:'GET', credentials:'omit', cache:'no-store', redirect:'follow', signal: ctl ? ctl.signal : undefined})
+      .then(function(r){ if(!r.ok) throw new Error('http'); return r.json(); })
+      .then(function(j){ clearTimeout(tm); ok(j); }, function(){ clearTimeout(tm); ng(); });
+  }catch(e){ clearTimeout(tm); ng(); }
+}
+function main(){
+  var D=DATA||{view:'error'}, EN=!!D.en, app=document.getElementById('app');
+  var $=function(id){ return document.getElementById(id); };
+  var esc=function(v){ return String(v==null?'':v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  /* 文言（日本語の一覧／英語の一覧） */
+  var T=EN ? { title:'Request list', forWho:function(w){ return 'For '+w; }, lead:'Select Yes or No for each request, then tap Send.', allY:'Mark all as Yes', allYHint:'You can change individual requests to No afterwards.',
+      y:'Yes', n:'No', dayN:'No to all on this day', cnt:function(n){ return n+(n===1?' request':' requests'); }, note:'Message (optional)', notePh:'e.g. I am available after 2 pm on Dec 12',
+      send:'Send', left:function(a,d){ return d+' of '+a+' selected'; }, warn:function(n){ return n+' not selected yet'; }, sum:function(y,n){ return 'Yes '+y+' / No '+n; },
+      rvTitle:'Review your answers', rvNo:'No', rvYes:'Yes', back:'Back', sendThis:'Send answers', sending:'Sending…', busy:'The server is busy. Please keep this page open.',
+      fail:'Could not send. Your selections are kept. Please wait a moment and tap Send answers again.', slow:'Too many attempts. Please wait a few minutes and try again.',
+      changed:'This request list has been updated. Please reopen the link from LINE.', changed2:'This request list has been updated. Tap “Show the latest list” and answer again.', reload:'Show the latest list', loading:'Loading…', doneTitle:'Answers sent', doneP:function(y,n){ return 'We received Yes '+y+' and No '+n+'. You can close this page.'; }, fix:'Change answers',
+      answered:function(t){ return 'You answered on '+t+'. You can change your answers and send again.'; }, goneTitle:'This request list is closed', goneP:'Answers are no longer accepted for this list.',
+      errTitle:'This page cannot be shown right now', errP:'Please wait a moment and open the link again.', noneTitle:'This page cannot be opened', noneP:'Please open the link you received on LINE.', arrive:' arrival', comment:'Message' }
+    : { title:'ご依頼案件一覧', forWho:function(w){ return w+'様'; }, lead:'案件ごとに可・不可を選択し、最後に「回答を送信」を押してください。', allY:'すべて可にする', allYHint:'不可の案件だけ、あとから変更できます。',
+      y:'可', n:'不可', dayN:'この日はすべて不可', cnt:function(n){ return n+'件'; }, note:'連絡事項（任意）', notePh:'例）12/12 は 14:00 以降であれば対応できます',
+      send:'回答を送信', left:function(a,d){ return a+'件中 '+d+'件を選択'; }, warn:function(n){ return '未選択の案件が '+n+'件あります'; }, sum:function(y,n){ return '可 '+y+'件・不可 '+n+'件'; },
+      rvTitle:'回答内容の確認', rvNo:'不可', rvYes:'可', back:'戻る', sendThis:'この内容で送信', sending:'送信中…', busy:'混み合っています。このままお待ちください。',
+      fail:'送信できませんでした。選択した内容は残っています。少し時間をおいて、もう一度「この内容で送信」を押してください。', slow:'短い時間に何度も送信されました。数分おいてから、もう一度お試しください。',
+      changed:'依頼の内容が更新されました。お手数ですが、LINE に届いたリンクを開き直してください。', changed2:'依頼の内容が更新されました。「最新の内容を表示」を押して、もう一度ご回答ください。', reload:'最新の内容を表示', loading:'読み込み中…', doneTitle:'回答を送信しました', doneP:function(y,n){ return '可 '+y+'件・不可 '+n+'件で受け付けました。このページは閉じてかまいません。'; }, fix:'回答を修正する',
+      answered:function(t){ return t+' に回答済みです。内容を変更して、もう一度送信できます。'; }, goneTitle:'この依頼一覧は終了しました', goneP:'回答の受付は終了しています。',
+      errTitle:'ただいまページを表示できません', errP:'少し時間をおいて、もう一度リンクを開いてください。', noneTitle:'このページは開けません', noneP:'LINE に届いたリンクから開いてください。', arrive:'入り', comment:'連絡事項' };
+  var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], WEN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], WJA=['日','月','火','水','木','金','土'];
+  function dayLabel(d){ var m=String(d).match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/); if(!m) return String(d);
+    var w=new Date(+m[1], +m[2]-1, +m[3]).getDay(); return EN ? MON[+m[2]-1]+' '+(+m[3])+' ('+WEN[w]+')' : (+m[2])+'月'+(+m[3])+'日（'+WJA[w]+'）'; }
+  function stamp(ms){ var d=new Date(ms), p=function(n){ return (n<10?'0':'')+n; }; return EN ? MON[d.getMonth()]+' '+d.getDate()+' '+p(d.getHours())+':'+p(d.getMinutes()) : (d.getMonth()+1)+'/'+d.getDate()+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+  function center(icon, title, p, more){ app.innerHTML='<div class="center">'+(icon||'')+'<h1>'+esc(title)+'</h1><p>'+esc(p)+'</p>'+(more||'')+'</div>'; }
+
+  /* サーバーを呼ぶ：通信の失敗・混雑のときは、間をあけて3回まで送り直す（選んだ内容は消さない） */
+  function call(name, args, cb, onWait){
+    var tries=0, wait=[1500, 3500, 7000];
+    (function go(){
+      var done=false, again=function(r){ if(tries<wait.length){ if(onWait) onWait(); setTimeout(go, wait[tries++]+Math.random()*900); } else cb(r); };
+      var ok=function(r){ if(done) return; done=true; if(r && r.busy) again({busy:true}); else if(r && r.error) again(null); else cb(r||{}); }, ng=function(){ if(done) return; done=true; again(null); };
+      if(API){ apiGet(name, args, ok, ng); return; }   // 外に置いたページ：Apps Script へ問い合わせる
+      try{ var run=google.script.run.withSuccessHandler(ok).withFailureHandler(ng);
+        run[name].apply(run, args); }catch(e){ ng(); }
+    })();
+  }
+
+  if(D.view==='none'){ center('', T.noneTitle, T.noneP); return; }
+  if(D.view==='gone'){ center('', T.goneTitle, T.goneP); return; }
+  if(D.view==='setup'){ setup(); return; }
+  if(D.view!=='form' || !D.cases || !D.cases.length){ center('', T.errTitle, T.errP); return; }
+
+  /* ---- 回答 ---- */
+  var CASES=D.cases, DAYS=[], S={ans:{}, note:String(D.note||''), view:'form', warn:false, busy:false, err:'', sentAt:D.ansAt||0};
+  CASES.forEach(function(c){ var d=DAYS.filter(function(x){ return x.d===c.d; })[0]; if(!d){ d={d:c.d, k:'d'+DAYS.length, cs:[]}; DAYS.push(d); } c.day=d; c.id='c'+CASES.indexOf(c); d.cs.push(c); });
+  Object.keys(D.ans||{}).forEach(function(k){ S.ans[k]=D.ans[k]; });
+  // 途中まで選んだ内容は、このスマホに残す（閉じても、開き直せば続きから）
+  var LS='rp:'+D.token;
+  try{ var dr=JSON.parse(localStorage.getItem(LS)||'null'); if(dr && dr.t>(D.ansAt||0) && dr.a){ CASES.forEach(function(c){ if(dr.a[c.k]==='y' || dr.a[c.k]==='n') S.ans[c.k]=dr.a[c.k]; }); if(typeof dr.note==='string') S.note=dr.note.slice(0,300); } }catch(e){}
+  function keep(){ try{ localStorage.setItem(LS, JSON.stringify({a:S.ans, note:S.note, t:Date.now()})); }catch(e){} }
+  function venues(){ var a=[]; CASES.forEach(function(c){ if(a.indexOf(c.venue)<0) a.push(c.venue); }); return a; }
+  function counts(){ var y=0, n=0; CASES.forEach(function(c){ if(S.ans[c.k]==='y') y++; else if(S.ans[c.k]==='n') n++; }); return {y:y, n:n, all:y+n}; }
+  function todo(){ return CASES.filter(function(c){ return !S.ans[c.k]; }); }
+  function caseHtml(c){ var a=S.ans[c.k]||'';
+    return '<div class="cs'+(a ? '' : ' un')+(S.warn && !a ? ' todo' : '')+'" id="'+c.id+'"><div class="ci"><div class="ct">'+esc(c.call)+esc(T.arrive)+'<span>'+esc(c.s)+'〜'+esc(c.e)+'</span></div>'
+      + '<div class="cv">'+esc(c.venue)+'</div><div class="cm2">'+esc([c.room, c.type].filter(Boolean).join('・'))+'</div></div>'
+      + '<div class="yn" role="group" aria-label="'+esc(dayLabel(c.d)+' '+c.call+' '+c.venue)+'"><button type="button" class="y" data-c="'+c.id+'" data-v="y" aria-pressed="'+(a==='y')+'">'+T.y+'</button><button type="button" class="n" data-c="'+c.id+'" data-v="n" aria-pressed="'+(a==='n')+'">'+T.n+'</button></div></div>';
+  }
+  function dayHtml(d){ return '<section class="dy" id="'+d.k+'"><div class="dyh"><h2>'+esc(dayLabel(d.d))+'</h2>'+(d.cs.length>1 ? '<span class="dn">'+T.cnt(d.cs.length)+'</span><button type="button" class="dayn" data-day="'+d.k+'">'+T.dayN+'</button>' : '')+'</div><div class="grp">'+d.cs.map(caseHtml).join('')+'</div></section>'; }
+  function footHtml(){ var k=counts(), left=CASES.length-k.all;
+    return '<div class="in"><div class="c" id="cnt" role="status">'+(S.warn && left ? '<b class="wn">'+T.warn(left)+'</b>' : left ? T.left(CASES.length, k.all) : T.sum(k.y, k.n))+'</div><button type="button" class="pri" id="send">'+T.send+'</button></div>'; }
+  function draw(){
+    var c=counts(), h='';
+    if(S.view==='done'){
+      center('<div class="ck"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>', T.doneTitle, T.doneP(c.y, c.n), '<button type="button" class="link" id="fix">'+T.fix+'</button>');
+      $('fix').onclick=function(){ S.view='form'; draw(); window.scrollTo(0, 0); };
+      return;
+    }
+    if(S.view==='review'){
+      var sec=function(v, title){ var n=0, body=DAYS.map(function(d){ var cs=d.cs.filter(function(x){ return S.ans[x.k]===v; }); if(!cs.length) return ''; n+=cs.length;
+          var vs=[]; cs.forEach(function(x){ if(vs.indexOf(x.venue)<0) vs.push(x.venue); });
+          return '<div class="rvc"><div class="ct">'+esc(dayLabel(d.d))+'</div>'+vs.map(function(vn){ return '<div class="rvv">'+esc(vn)+'</div>'+cs.filter(function(x){ return x.venue===vn; }).map(function(x){ return '<div class="rvt"><span>'+esc(x.call)+esc(T.arrive)+'</span><span>'+esc(x.s)+'〜'+esc(x.e)+'</span></div>'; }).join(''); }).join('')+'</div>'; }).join('');
+        return n ? '<div class="fl" id="rv_'+v+'">'+title+'（'+T.cnt(n)+'）</div><div class="grp">'+body+'</div>' : ''; };
+      h='<div class="wrap"><h1>'+T.rvTitle+'</h1>'+(S.err ? '<div class="err" role="alert">'+esc(S.err)+'</div>' : '')+(S.stale ? '<div><button type="button" class="pri" id="relo">'+T.reload+'</button></div>' : '')
+        + '<div class="grp rv"><div class="rvl"><span class="yk">'+T.rvYes+'</span><b>'+T.cnt(c.y)+'</b></div><div class="rvl"><span class="nk">'+T.rvNo+'</span><b>'+T.cnt(c.n)+'</b></div></div>'
+        + sec('n', T.rvNo) + sec('y', T.rvYes)
+        + (S.note.trim() ? '<div class="fl">'+T.comment+'</div><div class="grp rvm">'+esc(S.note.trim())+'</div>' : '')+'</div>'
+        + '<div class="foot two"><div class="in"><button type="button" class="sec2" id="rvBack"'+(S.busy?' disabled':'')+'>'+T.back+'</button><button type="button" class="pri" id="rvSend"'+((S.busy || S.stale)?' disabled':'')+'>'+(S.busy ? T.sending : T.sendThis)+'</button></div></div>';
+      app.innerHTML=h;
+      $('rvBack').onclick=function(){ if(S.busy) return; S.view='form'; S.err=''; draw(); };
+      $('rvSend').onclick=submit;
+      // 最新の内容を、ページを開き直さずに出し直す（選んだ内容は、同じ案件の分だけ残る）
+      if($('relo')) $('relo').onclick=function(){ var b=this; b.disabled=true; b.textContent=T.loading;
+        call('replyData', [D.token], function(r){ if(r && (r.view==='form' || r.view==='gone')){ DATA=r; main(); window.scrollTo(0, 0); } else { b.disabled=false; b.textContent=T.reload; S.err=T.changed; draw(); } }); };
+      return;
+    }
+    h='<div class="wrap"><div><h1>'+esc((D.months ? D.months+' ' : '')+T.title)+'</h1><p class="sub">'+esc(T.forWho(D.who))+(D.part ? '　'+esc(D.part) : '')+'・'+T.cnt(CASES.length)+'</p><p class="vn">'+venues().map(esc).join('／')+'</p></div>'
+      + (S.sentAt ? '<div class="banner">'+esc(T.answered(stamp(S.sentAt)))+'</div>' : '')
+      + '<p class="hint">'+T.lead+'</p><div class="quick"><button type="button" class="tint" id="allY">'+T.allY+'</button><span class="hint">'+T.allYHint+'</span></div>'
+      + '<div id="days">'+DAYS.map(dayHtml).join('')+'</div>'
+      + '<div><label class="fl" for="cm">'+T.note+'</label><textarea id="cm" maxlength="300" placeholder="'+esc(T.notePh)+'">'+esc(S.note)+'</textarea></div></div>'
+      + '<div class="foot" id="foot">'+footHtml()+'</div>';
+    app.innerHTML=h;
+    $('cm').oninput=function(){ S.note=this.value; keep(); };
+    $('allY').onclick=function(){ CASES.forEach(function(c){ S.ans[c.k]='y'; }); S.warn=false; keep(); $('days').innerHTML=DAYS.map(dayHtml).join(''); foot(); };
+    $('days').onclick=function(e){
+      var t=e.target.closest ? e.target.closest('button') : null; if(!t) return;
+      var dk=t.getAttribute('data-day'), cid=t.getAttribute('data-c');
+      if(dk){ var d=DAYS.filter(function(x){ return x.k===dk; })[0]; d.cs.forEach(function(c){ S.ans[c.k]='n'; }); keep(); $(dk).outerHTML=dayHtml(d); foot(); return; }
+      if(cid){ var c=CASES.filter(function(x){ return x.id===cid; })[0]; S.ans[c.k]=t.getAttribute('data-v'); keep(); $(cid).outerHTML=caseHtml(c); foot(); }
+    };
+    bindFoot();
+  }
+  function foot(){ if(!todo().length) S.warn=false; $('foot').innerHTML=footHtml(); bindFoot(); }
+  function bindFoot(){ $('send').onclick=function(){
+    var td=todo();
+    if(!td.length){ S.view='review'; S.err=''; draw(); window.scrollTo(0, 0); return; }
+    // 未選択が残っている：送らずに、その案件まで移動して知らせる
+    S.warn=true; $('days').innerHTML=DAYS.map(dayHtml).join(''); foot();
+    var el=$(td[0].id); if(el){ var y=el.getBoundingClientRect().top+window.pageYOffset-90; try{ window.scrollTo({top:Math.max(0, y), behavior:'smooth'}); }catch(e){ window.scrollTo(0, Math.max(0, y)); } }
+  }; }
+  function submit(){
+    if(S.busy) return; S.busy=true; S.err=''; draw();
+    var a={}; CASES.forEach(function(c){ a[c.k]=S.ans[c.k]; });
+    call('replySubmit', [D.token, a, S.note], function(r){
+      S.busy=false;
+      if(r && r.ok){ S.sentAt=r.at||Date.now(); try{ localStorage.removeItem(LS); }catch(e){} S.view='done'; draw(); window.scrollTo(0, 0); return; }
+      if(r && r.gone){ center('', T.goneTitle, T.goneP); return; }
+      S.stale=!!(r && r.changed);
+      S.err=(r && r.changed) ? T.changed2 : (r && r.slow) ? T.slow : T.fail; draw();
+    }, function(){ if(S.busy && S.view==='review'){ var b=$('rvSend'); if(b && !$('busyNote')){ var n=document.createElement('div'); n.className='err'; n.id='busyNote'; n.setAttribute('role', 'status'); n.textContent=T.busy; b.closest('.foot').parentNode.querySelector('.wrap').appendChild(n); } } });
+  }
+  draw();
+  if(!D.opened){ if(API) apiGet('replyOpen', [D.token], function(){}, function(){}); else { try{ google.script.run.replyOpen(D.token); }catch(e){} } }
+
+  /* ---- 所有者だけ：最初の設定（自動一覧打診のスプレッドシートを登録） ---- */
+  function setup(){
+    app.innerHTML='<div class="wrap"><h1>回答ページの設定</h1><p class="hint">このページは、このスクリプトの所有者にだけ表示されます。</p>'
+      + '<div class="banner">'+(D.set ? '登録済み：'+esc(D.title || '（スプレッドシートを開けません）') : 'まだ登録していません。')+'</div>'
+      + (D.set ? '<p class="hint">自動一覧打診の「設定」→「管理」→「回答ページ」には、このプロジェクトの「デプロイ」→「デプロイを管理」に表示される、ウェブアプリの URL（最後が /exec）を貼り付けます。</p>' : '')
+      + '<div><label class="fl" for="bk">自動一覧打診のスプレッドシートの URL</label><input type="text" id="bk" placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off"></div>'
+      + '<div><button type="button" class="pri" id="sv">確認して登録</button></div><div id="msg"></div></div>';
+    $('sv').onclick=function(){ var b=this; b.disabled=true; b.textContent='確認中…';
+      call('setupSave', [$('bk').value], function(r){ b.disabled=false; b.textContent='確認して登録';
+        $('msg').innerHTML=(r && r.ok) ? '<div class="banner">登録しました：'+esc(r.title)+'</div><p class="hint" style="margin-top:10px">次に、このプロジェクトの「デプロイ」→「デプロイを管理」に表示される、ウェブアプリの URL（最後が /exec）をコピーして、自動一覧打診の「設定」→「管理」→「回答ページ」に貼り付けてください。</p>'
+          : '<div class="err" role="alert">'+esc((r && r.message) || '登録できませんでした。もう一度お試しください。')+'</div>'; }); };
+  }
+}
+if(API){
+  (function(){
+    var app=document.getElementById('app'), m=String(location.search||'').match(/[?&]r=([A-Za-z0-9]{32,80})(?:&|$)/), tk=m ? m[1] : '';
+    var en=/^en/i.test(navigator.language||'');
+    var box=function(t, p, btn){ app.innerHTML='<div class="center"><h1></h1><p></p>'+(btn ? '<button type="button" class="pri" id="again">'+btn+'</button>' : '')+'</div>'; app.querySelector('h1').textContent=t; app.querySelector('p').textContent=p; };
+    if(!tk){ DATA={view:'none'}; main(); return; }
+    var tries=0, wait=[1200, 3000, 6000];
+    var load=function(){
+      app.innerHTML='<div class="center"><div class="spin" aria-hidden="true"></div><p>'+(en ? 'Loading…' : '読み込み中…')+'</p></div>';
+      (function go(){
+        apiGet('replyData', [tk], function(r){ if(r && r.view){ DATA=r; main(); } else fail(); }, fail);
+        function fail(){ if(tries<wait.length){ setTimeout(go, wait[tries++]); return; }
+          box(en ? 'Could not load the page' : '読み込めませんでした', en ? 'Please check your connection and try again.' : '通信の状態を確認して、もう一度お試しください。', en ? 'Try again' : 'もう一度読み込む');
+          document.getElementById('again').onclick=function(){ tries=0; load(); }; }
+      })();
+    };
+    load();
+  })();
+} else main();
+</script>
+</body>
+</html>
