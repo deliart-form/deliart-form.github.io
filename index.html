@@ -112,7 +112,7 @@ function main(){
   var $=function(id){ return document.getElementById(id); };
   var esc=function(v){ return String(v==null?'':v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
   /* 文言（日本語の一覧／英語の一覧） */
-  var T=EN ? { title:'Request List', forWho:function(w){ return 'For '+w; }, lead:'Select Yes or No for each request, then tap Send.', allY:'Mark all as Yes', allYHint:'You can change individual requests to No afterwards.',
+  var T=EN ? { title:'Request List', forWho:function(w){ return 'For '+w; }, lead:'Select Yes or No for each request, then tap Send.', allY:'Mark all as Yes', allYHint:'Before sending, switch any requests you cannot take to No.',
       y:'Yes', n:'No', dayN:'No to all on this day', cnt:function(n){ return n+(n===1?' request':' requests'); }, note:'Message (optional)', notePh:'e.g. I am available after 2 pm on Dec 12',
       send:'Send', left:function(a,d){ return d+' of '+a+' selected'; }, warn:function(n){ return n+' not selected yet'; }, sum:function(y,n){ return 'Yes '+y+' / No '+n; },
       rvTitle:'Review your answers', rvNo:'No', rvYes:'Yes', back:'Back', sendThis:'Send answers', sending:'Sending…', busy:'The server is busy. Please keep this page open.',
@@ -120,9 +120,9 @@ function main(){
       changed:'This request list has been updated. Please reopen the link from LINE.', changed2:'This request list has been updated. Tap “Show the latest list” and answer again.', reload:'Show the latest list', loading:'Loading…', doneTitle:'Answers sent', doneP:function(y,n){ return 'We received Yes '+y+' and No '+n+'. You can close this page.'; }, fix:'View your answers',
       final:'Answers cannot be changed once sent.', policy:'Before the schedule is published, please contact us on LINE or by other means. After the schedule is published, please submit a cancellation request.', needChange:'If you need to make a change',
       lockTitle:'Your answers', lockP:function(t){ return 'We received your answers on '+t+'. Answers cannot be changed.'; }, already:'You have already answered this list, so these answers were not sent. Your earlier answers are shown below.',
-      answered:function(t){ return 'You answered on '+t+'. You can change your answers and send again.'; }, goneTitle:'This request list is closed', goneP:'Answers are no longer accepted for this list.',
+      goneTitle:'This request list is closed', goneP:'Answers are no longer accepted for this list.',
       errTitle:'This page cannot be shown right now', errP:'Please wait a moment and open the link again.', noneTitle:'This page cannot be opened', noneP:'Please open the link you received on LINE.', arrive:' Arrival', comment:'Message' }
-    : { title:'ご依頼案件一覧', forWho:function(w){ return w+'様'; }, lead:'案件ごとに可・不可を選択し、最後に「回答を送信」を押してください。', allY:'すべて可にする', allYHint:'不可の案件だけ、あとから変更できます。',
+    : { title:'ご依頼案件一覧', forWho:function(w){ return w+'様'; }, lead:'案件ごとに可・不可を選択し、最後に「回答を送信」を押してください。', allY:'すべて可にする', allYHint:'対応できない案件は、送信する前に「不可」に切り替えてください。',
       y:'可', n:'不可', dayN:'この日はすべて不可', cnt:function(n){ return n+'件'; }, note:'連絡事項（任意）', notePh:'例）12/12 は 14:00 以降であれば対応できます',
       send:'回答を送信', left:function(a,d){ return a+'件中 '+d+'件を選択'; }, warn:function(n){ return '未選択の案件が '+n+'件あります'; }, sum:function(y,n){ return '可 '+y+'件・不可 '+n+'件'; },
       rvTitle:'回答内容の確認', rvNo:'不可', rvYes:'可', back:'戻る', sendThis:'この内容で送信', sending:'送信中…', busy:'混み合っています。このままお待ちください。',
@@ -130,7 +130,7 @@ function main(){
       changed:'依頼の内容が更新されました。お手数ですが、LINE に届いたリンクを開き直してください。', changed2:'依頼の内容が更新されました。「最新の内容を表示」を押して、もう一度ご回答ください。', reload:'最新の内容を表示', loading:'読み込み中…', doneTitle:'回答を送信しました', doneP:function(y,n){ return '可 '+y+'件・不可 '+n+'件で受け付けました。このページは閉じてかまいません。'; }, fix:'送信した回答を見る',
       final:'回答は、送信すると変更できません。', policy:'変更がある場合は、スケジュール公開前はLINE等でご連絡ください。またスケジュール公開後の変更はキャンセル申請をお願いします。', needChange:'ご回答後の変更について',
       lockTitle:'送信した回答', lockP:function(t){ return t+' に回答を受け付けました。回答は変更できません。'; }, already:'すでに回答済みのため、この回答は送信されませんでした。先に受け付けた回答を表示しています。',
-      answered:function(t){ return t+' に回答済みです。内容を変更して、もう一度送信できます。'; }, goneTitle:'この依頼一覧は終了しました', goneP:'回答の受付は終了しています。',
+      goneTitle:'この依頼一覧は終了しました', goneP:'回答の受付は終了しています。',
       errTitle:'ただいまページを表示できません', errP:'少し時間をおいて、もう一度リンクを開いてください。', noneTitle:'このページは開けません', noneP:'LINE に届いたリンクから開いてください。', arrive:'入り', comment:'連絡事項' };
   /* 英語の一覧：画面に出す会場名・部屋名・案件種別・パート・月を英語にする（自動一覧打診の英語の画像と同じ表記。キーは日本語のまま）
      案件種別の表は、自動一覧打診の RQ_TYPE_EN・RQ_STYLE_EN と同じ。片方を直したら、もう片方も直す */
@@ -150,7 +150,7 @@ function main(){
   /* 外注（会社への発注）：題・宛名・説明を発注の言い方に。VN＝スタッフ名も書いてもらう */
   var VD=!EN && (D.vendor==='yn' || D.vendor==='ynn'), VN=VD && D.vendor==='ynn';
   if(VD){ T.title='ご発注一覧'; T.lead=VN ? '案件ごとに対応の可否を選択し、対応できる案件にはスタッフ名を入力してください。最後に「回答を送信」を押してください。' : '案件ごとに対応の可否を選択し、最後に「回答を送信」を押してください。';
-    T.allYHint=VN ? '対応できない案件だけ、あとから不可に変更できます。スタッフ名は案件ごとに入力します。' : '対応できない案件だけ、あとから不可に変更できます。'; }
+    T.allYHint=VN ? '対応できない案件は、送信する前に「不可」に切り替えてください。スタッフ名は案件ごとに入力します。' : '対応できない案件は、送信する前に「不可」に切り替えてください。'; }
   var NWARN=function(n){ return 'スタッフ名が未入力の案件が '+n+'件あります'; };
   function partLbl(c, i){ var p=c.ps[i]||'', same=c.ps.filter(function(x){ return x===p; }).length; if(same<2) return p || 'スタッフ'; var k=0; for(var j=0; j<=i; j++) if(c.ps[j]===p) k++; return p+' '+'①②③④⑤⑥⑦⑧⑨⑩'.charAt(k-1); }
   function nmOf(c){ return (S.nm[c.k] || []); }
