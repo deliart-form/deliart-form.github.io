@@ -229,7 +229,7 @@ function main(){
       return;
     }
     var mt=monTitle(CASES), pt=EN ? partEn(D.part) : D.part;
-    h='<div class="wrap"><div><h1>'+esc(EN ? T.title+(mt ? ' – '+mt : '') : (mt ? mt+' ' : '')+T.title)+'</h1><p class="sub">'+esc(T.forWho(D.who))+(EN ? (pt ? ' · '+esc(pt) : '')+' · ' : (pt ? '　'+esc(pt) : '')+'・')+T.cnt(CASES.length)+'</p><p class="vn">'+venues().map(esc).join('／')+'</p></div>'
+    h='<div class="wrap"><div><h1>'+esc(EN ? T.title+(mt ? ' – '+mt : '') : (mt ? mt+' ' : '')+T.title)+'</h1><p class="sub">'+esc((!EN && D.atn) ? D.atn : T.forWho(D.who))+(EN ? (pt ? ' · '+esc(pt) : '')+' · ' : (pt ? '　'+esc(pt) : '')+'・')+T.cnt(CASES.length)+'</p><p class="vn">'+venues().map(esc).join('／')+'</p></div>'
       + '<p class="hint">'+T.lead+(EN ? ' ' : '')+T.final+'</p><div class="quick"><button type="button" class="tint" id="allY">'+T.allY+'</button><span class="hint">'+T.allYHint+'</span></div>'
       + '<div id="days">'+DAYS.map(dayHtml).join('')+'</div>'
       + '<div><label class="fl" for="cm">'+T.note+'</label><textarea id="cm" maxlength="300" placeholder="'+esc(T.notePh)+'">'+esc(S.note)+'</textarea></div></div>'
