@@ -86,6 +86,10 @@ textarea{min-height:76px; resize:none;} textarea::placeholder, input::placeholde
 @media (prefers-reduced-motion:reduce){ .spin{animation-duration:2.4s;} }
 .link{min-height:40px; padding:0 6px; color:var(--blueT); font-size:14px; font-weight:600;}
 .url{width:100%; padding:10px 12px; border-radius:12px; background:var(--surface); font-size:13px; word-break:break-all; text-align:left; user-select:all; -webkit-user-select:all;}
+
+/* 日本語の改行：文節で折り返す（「スタ／ッフ名」のような切れ方をしない）。対応していないブラウザは今までどおり */
+body{word-break:auto-phrase; line-break:strict;}
+p, .sub, .hint, textarea::placeholder{text-wrap:pretty;}
 </style>
 </head>
 <body>
